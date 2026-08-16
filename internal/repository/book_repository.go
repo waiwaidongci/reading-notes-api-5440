@@ -3,7 +3,6 @@ package repository
 import (
 	"context"
 	"database/sql"
-	"errors"
 
 	"reading-notes-api/internal/model"
 )
@@ -57,7 +56,7 @@ func (r *bookRepository) GetByID(ctx context.Context, id int64) (model.Book, err
 		&book.CreatedAt,
 		&book.UpdatedAt,
 	)
-	if errors.Is(err, sql.ErrNoRows) {
+	if err == sql.ErrNoRows {
 		return model.Book{}, ErrNotFound
 	}
 	if err != nil {
