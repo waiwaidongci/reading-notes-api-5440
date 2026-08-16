@@ -49,7 +49,7 @@ func (r *noteRepository) GetByID(ctx context.Context, id int64) (model.Note, err
 		`SELECT id, book_id, content, page, thought, is_highlighted, created_at, updated_at
 		 FROM notes WHERE id = ?`, id,
 	))
-	if err == sql.ErrNoRows {
+	if IsNotFound(err) {
 		return model.Note{}, ErrNotFound
 	}
 	return note, err

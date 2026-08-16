@@ -56,7 +56,7 @@ func (r *bookRepository) GetByID(ctx context.Context, id int64) (model.Book, err
 		&book.CreatedAt,
 		&book.UpdatedAt,
 	)
-	if err == sql.ErrNoRows {
+	if IsNotFound(err) {
 		return model.Book{}, ErrNotFound
 	}
 	if err != nil {

@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"strings"
 
@@ -30,7 +29,7 @@ func (s *BookService) Get(ctx context.Context, id int64) (model.Book, error) {
 		return model.Book{}, fmt.Errorf("%w: id must be positive", ErrInvalidInput)
 	}
 	book, err := s.books.GetByID(ctx, id)
-	if errors.Is(err, repository.ErrNotFound) {
+	if repository.IsNotFound(err) {
 		return model.Book{}, ErrNotFound
 	}
 	return book, err
@@ -56,7 +55,7 @@ func (s *BookService) Update(ctx context.Context, book *model.Book) error {
 		return err
 	}
 	err := s.books.Update(ctx, book)
-	if errors.Is(err, repository.ErrNotFound) {
+	if repository.IsNotFound(err) {
 		return ErrNotFound
 	}
 	return err
@@ -67,7 +66,7 @@ func (s *BookService) Delete(ctx context.Context, id int64) error {
 		return fmt.Errorf("%w: id must be positive", ErrInvalidInput)
 	}
 	err := s.books.Delete(ctx, id)
-	if errors.Is(err, repository.ErrNotFound) {
+	if repository.IsNotFound(err) {
 		return ErrNotFound
 	}
 	return err

@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"strings"
 
@@ -34,7 +33,7 @@ func (s *NoteService) Get(ctx context.Context, id int64) (model.Note, error) {
 		return model.Note{}, fmt.Errorf("%w: id must be positive", ErrInvalidInput)
 	}
 	note, err := s.notes.GetByID(ctx, id)
-	if errors.Is(err, repository.ErrNotFound) {
+	if repository.IsNotFound(err) {
 		return model.Note{}, ErrNotFound
 	}
 	return note, err
@@ -75,7 +74,7 @@ func (s *NoteService) Update(ctx context.Context, note *model.Note) error {
 		return err
 	}
 	err := s.notes.Update(ctx, note)
-	if errors.Is(err, repository.ErrNotFound) {
+	if repository.IsNotFound(err) {
 		return ErrNotFound
 	}
 	return err
@@ -86,7 +85,7 @@ func (s *NoteService) Delete(ctx context.Context, id int64) error {
 		return fmt.Errorf("%w: id must be positive", ErrInvalidInput)
 	}
 	err := s.notes.Delete(ctx, id)
-	if errors.Is(err, repository.ErrNotFound) {
+	if repository.IsNotFound(err) {
 		return ErrNotFound
 	}
 	return err
@@ -94,7 +93,7 @@ func (s *NoteService) Delete(ctx context.Context, id int64) error {
 
 func (s *NoteService) ensureBookExists(ctx context.Context, bookID int64) error {
 	_, err := s.books.GetByID(ctx, bookID)
-	if errors.Is(err, repository.ErrNotFound) {
+	if repository.IsNotFound(err) {
 		return fmt.Errorf("%w: book_id %d does not exist", ErrInvalidInput, bookID)
 	}
 	return err
