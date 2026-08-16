@@ -5,12 +5,14 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
+
+	"reading-notes-api/internal/service"
 )
 
 func parseID(c *gin.Context) (int64, error) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil || id <= 0 {
-		return 0, fmt.Errorf("id must be a positive integer")
+		return 0, fmt.Errorf("%w: id must be a positive integer", service.ErrInvalidInput)
 	}
 	return id, nil
 }
@@ -18,11 +20,11 @@ func parseID(c *gin.Context) (int64, error) {
 func parsePagination(c *gin.Context) (int, int, error) {
 	page, err := strconv.Atoi(c.DefaultQuery("page", "1"))
 	if err != nil {
-		return 0, 0, fmt.Errorf("page must be an integer")
+		return 0, 0, fmt.Errorf("%w: page must be an integer", service.ErrInvalidInput)
 	}
 	pageSize, err := strconv.Atoi(c.DefaultQuery("page_size", "20"))
 	if err != nil {
-		return 0, 0, fmt.Errorf("page_size must be an integer")
+		return 0, 0, fmt.Errorf("%w: page_size must be an integer", service.ErrInvalidInput)
 	}
 	return page, pageSize, nil
 }
@@ -33,7 +35,7 @@ func parseOptionalInt64(value string) (int64, error) {
 	}
 	parsed, err := strconv.ParseInt(value, 10, 64)
 	if err != nil {
-		return 0, fmt.Errorf("must be an integer")
+		return 0, fmt.Errorf("%w: must be an integer", service.ErrInvalidInput)
 	}
 	return parsed, nil
 }
@@ -44,7 +46,7 @@ func parseOptionalBool(value string) (*bool, error) {
 	}
 	parsed, err := strconv.ParseBool(value)
 	if err != nil {
-		return nil, fmt.Errorf("must be a boolean")
+		return nil, fmt.Errorf("%w: must be a boolean", service.ErrInvalidInput)
 	}
 	return &parsed, nil
 }
