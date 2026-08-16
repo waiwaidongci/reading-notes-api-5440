@@ -22,14 +22,14 @@ func (s *BookService) Create(ctx context.Context, book *model.Book) error {
 	if err := validateBook(book); err != nil {
 		return err
 	}
-	return s.books.Create(ctx, book)
+	return s.books.Create(context.Background(), book)
 }
 
 func (s *BookService) Get(ctx context.Context, id int64) (model.Book, error) {
 	if id <= 0 {
 		return model.Book{}, fmt.Errorf("%w: id must be positive", ErrInvalidInput)
 	}
-	book, err := s.books.GetByID(ctx, id)
+	book, err := s.books.GetByID(context.Background(), id)
 	if errors.Is(err, repository.ErrNotFound) {
 		return model.Book{}, ErrNotFound
 	}
@@ -41,7 +41,7 @@ func (s *BookService) List(ctx context.Context, page, pageSize int) ([]model.Boo
 	if err != nil {
 		return nil, model.Pagination{}, err
 	}
-	books, total, err := s.books.List(ctx, page, pageSize)
+	books, total, err := s.books.List(context.Background(), page, pageSize)
 	if err != nil {
 		return nil, model.Pagination{}, err
 	}
@@ -55,7 +55,7 @@ func (s *BookService) Update(ctx context.Context, book *model.Book) error {
 	if err := validateBook(book); err != nil {
 		return err
 	}
-	err := s.books.Update(ctx, book)
+	err := s.books.Update(context.Background(), book)
 	if errors.Is(err, repository.ErrNotFound) {
 		return ErrNotFound
 	}
@@ -66,7 +66,7 @@ func (s *BookService) Delete(ctx context.Context, id int64) error {
 	if id <= 0 {
 		return fmt.Errorf("%w: id must be positive", ErrInvalidInput)
 	}
-	err := s.books.Delete(ctx, id)
+	err := s.books.Delete(context.Background(), id)
 	if errors.Is(err, repository.ErrNotFound) {
 		return ErrNotFound
 	}

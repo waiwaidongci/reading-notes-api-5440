@@ -23,17 +23,17 @@ func (s *NoteService) Create(ctx context.Context, note *model.Note) error {
 	if err := validateNote(note); err != nil {
 		return err
 	}
-	if err := s.ensureBookExists(ctx, note.BookID); err != nil {
+	if err := s.ensureBookExists(context.Background(), note.BookID); err != nil {
 		return err
 	}
-	return s.notes.Create(ctx, note)
+	return s.notes.Create(context.Background(), note)
 }
 
 func (s *NoteService) Get(ctx context.Context, id int64) (model.Note, error) {
 	if id <= 0 {
 		return model.Note{}, fmt.Errorf("%w: id must be positive", ErrInvalidInput)
 	}
-	note, err := s.notes.GetByID(ctx, id)
+	note, err := s.notes.GetByID(context.Background(), id)
 	if errors.Is(err, repository.ErrNotFound) {
 		return model.Note{}, ErrNotFound
 	}
@@ -52,12 +52,12 @@ func (s *NoteService) List(ctx context.Context, filter model.NoteFilter) ([]mode
 		return nil, model.Pagination{}, fmt.Errorf("%w: book_id must not be negative", ErrInvalidInput)
 	}
 	if filter.BookID > 0 {
-		if err := s.ensureBookExists(ctx, filter.BookID); err != nil {
+		if err := s.ensureBookExists(context.Background(), filter.BookID); err != nil {
 			return nil, model.Pagination{}, err
 		}
 	}
 
-	notes, total, err := s.notes.List(ctx, filter)
+	notes, total, err := s.notes.List(context.Background(), filter)
 	if err != nil {
 		return nil, model.Pagination{}, err
 	}
@@ -71,10 +71,10 @@ func (s *NoteService) Update(ctx context.Context, note *model.Note) error {
 	if err := validateNote(note); err != nil {
 		return err
 	}
-	if err := s.ensureBookExists(ctx, note.BookID); err != nil {
+	if err := s.ensureBookExists(context.Background(), note.BookID); err != nil {
 		return err
 	}
-	err := s.notes.Update(ctx, note)
+	err := s.notes.Update(context.Background(), note)
 	if errors.Is(err, repository.ErrNotFound) {
 		return ErrNotFound
 	}
@@ -85,7 +85,7 @@ func (s *NoteService) Delete(ctx context.Context, id int64) error {
 	if id <= 0 {
 		return fmt.Errorf("%w: id must be positive", ErrInvalidInput)
 	}
-	err := s.notes.Delete(ctx, id)
+	err := s.notes.Delete(context.Background(), id)
 	if errors.Is(err, repository.ErrNotFound) {
 		return ErrNotFound
 	}
@@ -93,7 +93,7 @@ func (s *NoteService) Delete(ctx context.Context, id int64) error {
 }
 
 func (s *NoteService) ensureBookExists(ctx context.Context, bookID int64) error {
-	_, err := s.books.GetByID(ctx, bookID)
+	_, err := s.books.GetByID(context.Background(), bookID)
 	if errors.Is(err, repository.ErrNotFound) {
 		return fmt.Errorf("%w: book_id %d does not exist", ErrInvalidInput, bookID)
 	}
