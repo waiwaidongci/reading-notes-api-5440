@@ -27,10 +27,16 @@ func NewNoteRepository(db *sql.DB) NoteRepository {
 
 func (r *noteRepository) Create(ctx context.Context, note *model.Note) error {
 	now := model.Now()
+	if note.CreatedAt.IsZero() {
+		note.CreatedAt = now
+	}
+	if note.UpdatedAt.IsZero() {
+		note.UpdatedAt = now
+	}
 	result, err := r.db.ExecContext(ctx,
 		`INSERT INTO notes (book_id, content, page, thought, is_highlighted, created_at, updated_at)
 		 VALUES (?, ?, ?, ?, ?, ?, ?)`,
-		note.BookID, note.Content, note.Page, note.Thought, boolToInt(note.IsHighlighted), now, now,
+		note.BookID, note.Content, note.Page, note.Thought, boolToInt(note.IsHighlighted), note.CreatedAt, note.UpdatedAt,
 	)
 	if err != nil {
 		return err
@@ -40,8 +46,6 @@ func (r *noteRepository) Create(ctx context.Context, note *model.Note) error {
 		return err
 	}
 	note.ID = id
-	note.CreatedAt = now
-	note.UpdatedAt = now
 	return nil
 }
 

@@ -26,10 +26,16 @@ func NewBookRepository(db *sql.DB) BookRepository {
 
 func (r *bookRepository) Create(ctx context.Context, book *model.Book) error {
 	now := model.Now()
+	if book.CreatedAt.IsZero() {
+		book.CreatedAt = now
+	}
+	if book.UpdatedAt.IsZero() {
+		book.UpdatedAt = now
+	}
 	result, err := r.db.ExecContext(ctx,
 		`INSERT INTO books (title, author, reading_status, created_at, updated_at)
 		 VALUES (?, ?, ?, ?, ?)`,
-		book.Title, book.Author, book.ReadingStatus, now, now,
+		book.Title, book.Author, book.ReadingStatus, book.CreatedAt, book.UpdatedAt,
 	)
 	if err != nil {
 		return err
@@ -39,8 +45,6 @@ func (r *bookRepository) Create(ctx context.Context, book *model.Book) error {
 		return err
 	}
 	book.ID = id
-	book.CreatedAt = now
-	book.UpdatedAt = now
 	return nil
 }
 

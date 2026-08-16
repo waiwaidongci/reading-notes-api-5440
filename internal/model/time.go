@@ -30,6 +30,10 @@ func (t Time) MarshalJSON() ([]byte, error) {
 }
 
 func (t *Time) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		t.Time = time.Time{}
+		return nil
+	}
 	var value string
 	if err := json.Unmarshal(data, &value); err != nil {
 		return err
