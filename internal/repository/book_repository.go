@@ -72,7 +72,7 @@ func (r *bookRepository) List(ctx context.Context, page, pageSize int) ([]model.
 		return nil, 0, err
 	}
 
-	offset := (page - 1) * pageSize
+	offset := model.Offset(page, pageSize)
 	rows, err := r.db.QueryContext(ctx,
 		`SELECT id, title, author, reading_status, created_at, updated_at
 		 FROM books ORDER BY id DESC LIMIT ? OFFSET ?`, pageSize, offset,

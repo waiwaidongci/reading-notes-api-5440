@@ -64,7 +64,7 @@ func (r *noteRepository) List(ctx context.Context, filter model.NoteFilter) ([]m
 		return nil, 0, err
 	}
 
-	offset := (filter.Page - 1) * filter.PageSize
+	offset := model.Offset(filter.Page, filter.PageSize)
 	args = append(args, filter.PageSize, offset)
 	rows, err := r.db.QueryContext(ctx,
 		`SELECT id, book_id, content, page, thought, is_highlighted, created_at, updated_at
